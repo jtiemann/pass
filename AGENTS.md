@@ -1,5 +1,7 @@
 This is a web application written using the Phoenix web framework.
 
+For installation and operations, read `INSTALL_LLM.md` and `INSTALL.md` first. Use the checked-in Docker installer; never replace an existing `.env`, vault key, project name, or data volume to resolve a setup problem.
+
 ## Project guidelines
 
 - Use `mix precommit` alias when you are done with all changes and fix any pending issues

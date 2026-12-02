@@ -1,0 +1,70 @@
+name: ${COMPOSE_PROJECT_NAME:-pass}
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pass
+      POSTGRES_DB: pass_prod
+      POSTGRES_PASSWORD: ${PASS_DB_PASSWORD:?Run the installer first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U pass -d pass_prod']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${PASS_MAILBOX_PORT:-8025}:8025'
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  app:
+    image: pass-vault:local
+    build: {context: ., target: runtime}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: {condition: service_healthy}
+    ports:
+      - '127.0.0.1:${PASS_HTTP_PORT:-4000}:4000'
+    environment:
+      DATABASE_URL: ecto://pass:${PASS_DB_PASSWORD:?Run the installer first}@db/pass_prod
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Run the installer first}
+      RELEASE_COOKIE: ${SECRET_KEY_BASE:?Run the installer first}
+      PASS_CLOAK_KEY: ${PASS_CLOAK_KEY:?Run the installer first}
+      PASS_PUBLIC_URL: ${PASS_PUBLIC_URL:-http://localhost:4000}
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PASS_MAILER: ${PASS_MAILER:-mailpit}
+      PASS_MAIL_FROM: ${PASS_MAIL_FROM:-pass@localhost.test}
+      MAILPIT_BASE_URL: http://mailpit:8025
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+  caddy:
+    image: caddy:2.10.2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on:
+      app: {condition: service_healthy}
+    environment:
+      PASS_HOST: ${PHX_HOST:-localhost}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      options: {max-size: 10m, max-file: '3'}
+volumes:
+  database:
+  caddy_data:
+  caddy_config:

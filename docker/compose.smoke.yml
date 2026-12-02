@@ -1,0 +1,20 @@
+# This file is used only with scripts/smoke.sh and its unique test project.
+services:
+  db:
+    environment:
+      POSTGRES_PASSWORD: synthetic-smoke-password
+  app:
+    image: pass-vault:smoke
+    environment:
+      DATABASE_URL: ecto://pass:synthetic-smoke-password@db/pass_prod
+      SECRET_KEY_BASE: synthetic-smoke-secret-base-that-is-at-least-sixty-four-bytes-long-and-never-used-for-real-data
+      RELEASE_COOKIE: synthetic-installer-smoke-cookie-only
+      PASS_CLOAK_KEY: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+      PASS_PUBLIC_URL: http://localhost:14200
+      PHX_HOST: localhost
+      PASS_MAILER: mailpit
+      PASS_MAIL_FROM: installer@localhost.test
+      PASS_INSTALLER_SMOKE: 'true'
+    ports: !override ['127.0.0.1:14200:4000']
+  mailpit:
+    ports: !override ['127.0.0.1:14225:8025']
