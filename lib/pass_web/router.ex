@@ -21,6 +21,12 @@ defmodule PassWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Readiness exposes only database availability, never vault data or identity.
+  scope "/", PassWeb do
+    pipe_through :api
+    get "/health", HealthController, :show
+  end
+
   # Recent re-authentication required (passkeys, recovery codes).
   pipeline :sudo do
     plug :require_sudo_mode

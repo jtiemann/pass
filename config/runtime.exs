@@ -16,7 +16,7 @@ import Config
 #
 # Alternatively, you can use `mix phx.gen.release` to generate a `bin/server`
 # script that automatically sets the env var above.
-if System.get_env("PHX_SERVER") do
+if System.get_env("PHX_SERVER") in ~w(true 1) do
   config :pass, PassWeb.Endpoint, server: true
 end
 
@@ -61,17 +61,26 @@ if config_env() == :prod do
       Generate one by calling: Base.encode64(:crypto.strong_rand_bytes(32))
       """
 
+  unless byte_size(Base.decode64!(cloak_key)) == 32 do
+    raise "PASS_CLOAK_KEY must decode to exactly 32 bytes"
+  end
+
   config :pass, Pass.Encryption.Vault,
     ciphers: [
       default: {Cloak.Ciphers.AES.GCM, tag: "AES.GCM.V1", key: Base.decode64!(cloak_key)}
     ]
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  deployment = Pass.Deployment.settings()
+
+  config :pass, Pass.Mailer, deployment.mailer
+  config :pass, :mail_from, deployment.sender
+  config :wax_, origin: deployment.origin, rp_id: deployment.host
 
   config :pass, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
   config :pass, PassWeb.Endpoint,
-    url: [host: host, port: 443, scheme: "https"],
+    url: [host: deployment.host, port: deployment.port, scheme: deployment.scheme],
+    check_origin: [deployment.origin],
     http: [
       # Enable IPv6 and bind on all interfaces.
       # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.

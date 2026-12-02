@@ -26,9 +26,30 @@ people who can help (advisors, attorneys, agents).
 
 ---
 
+## Install with Docker (recommended)
+
+Only Docker with Compose is required; the installer builds the app, generates stable private keys, starts PostgreSQL and a local email inbox, and applies migrations.
+
+```sh
+# Linux / macOS
+sh scripts/install.sh
+```
+
+```powershell
+# Windows PowerShell
+./scripts/install.ps1
+```
+
+Open **http://localhost:4000** and confirm the first owner through the private mailbox at **http://localhost:8025**. Everything binds to loopback by default. See **[INSTALL.md](INSTALL.md)** for HTTPS, real email, backups, upgrades and troubleshooting, or give **[INSTALL_LLM.md](INSTALL_LLM.md)** to an LLM assisting with installation. Each installation is one shared family vault with its own database and encryption key.
+
+The native development instructions below remain available.
+
+---
+
 ## Table of contents
 
 - [Prerequisites](#prerequisites)
+- [Install with Docker](#install-with-docker-recommended)
 - [Install the prerequisites](#install-the-prerequisites)
   - [Linux](#linux)
   - [macOS](#macos)

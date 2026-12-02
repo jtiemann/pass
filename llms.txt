@@ -1,0 +1,8 @@
+# Pass Docker installer
+
+This repository contains one shared family vault per installation.
+Start with INSTALL_LLM.md for deterministic installation and safety instructions.
+Read INSTALL.md for the human setup, HTTPS, email, backup and recovery workflow.
+Run scripts/install.sh (POSIX) or scripts/install.ps1 (Windows PowerShell).
+Only Docker with Compose is required; the scripts preserve existing configuration.
+Never read or print .env, keys, mail bodies, login links or recovery codes into chat.

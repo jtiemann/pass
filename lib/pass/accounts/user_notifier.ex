@@ -9,7 +9,7 @@ defmodule Pass.Accounts.UserNotifier do
     email =
       new()
       |> to(recipient)
-      |> from({"Pass", "contact@example.com"})
+      |> from({"Pass", Application.get_env(:pass, :mail_from, "contact@example.com")})
       |> subject(subject)
       |> text_body(body)
 

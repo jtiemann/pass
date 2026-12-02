@@ -26,7 +26,7 @@ db_password = System.get_env("PASS_DB_PASSWORD", "postgres")
 config :pass, Pass.Repo,
   username: "postgres",
   password: db_password,
-  hostname: "localhost",
+  hostname: System.get_env("PASS_DB_HOST", "localhost"),
   database: "pass_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: System.schedulers_online() * 2

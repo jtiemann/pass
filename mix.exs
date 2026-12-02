@@ -4,7 +4,10 @@ defmodule Pass.MixProject do
   def project do
     [
       app: :pass,
-      version: "0.1.0",
+      version: "0.2.0",
+      # These affect unused AES-CTR / Cloak PBKDF2 features, not this vault's
+      # AES-GCM / pbkdf2_elixir configuration. See SECURITY_DEPENDENCIES.md.
+      hex: [ignore_advisories: ["CVE-2026-95105", "CVE-2026-94206"]],
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
